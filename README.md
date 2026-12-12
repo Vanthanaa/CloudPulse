@@ -330,3 +330,29 @@ CloudPulse – Monitor APIs. Detect failures. Manage incidents.
 - **How Code0 helped:** Mapped existing tests to service management, monitoring, incident workflows, analytics, settings, and database health. Identified missing edge cases and potential test-isolation issues.
 - **Independent verification:** Examined `server/tests/integration.test.js`, checked the test setup and cleanup hooks, and verified the existing test results.
 - **Outcome:** Improved understanding of integration testing, test isolation, MongoDB Memory Server, error-case coverage, and the importance of reliable automated testing.
+
+## Screenshots
+
+### 1. Dashboard
+![CloudPulse Dashboard](screenshots/dashboard.png)
+
+### 2. Service Management
+![Service Management](screenshots/services.png)
+
+### 3. Add Service
+![Add Service](screenshots/add-service.png)
+
+### 4. Service Details
+![Service Details](screenshots/service-detail.png)
+
+### 5. Service Monitoring History
+![Service History](screenshots/service-history.png)
+
+### 6. Incident Management
+![Incident Management](screenshots/incidents.png)
+
+### 7. Analytics
+![Analytics Dashboard](screenshots/analytics.png)
+
+### 8. Monitoring Settings
+![Monitoring Settings](screenshots/settings.png)
