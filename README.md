@@ -296,6 +296,13 @@ Add screenshots of the following application pages here:
 
 CloudPulse – Monitor APIs. Detect failures. Manage incidents.
 
+### Activity 1 – Project Architecture Analysis
+
+- **Task:** Used Code0 to analyse the existing CloudPulse MERN application architecture.
+- **How Code0 helped:** Reviewed the React frontend, Express backend, MongoDB models, API communication, monitoring workflow, and incident management structure.
+- **Independent verification:** Cross-checked the architecture findings against the actual source files, API routes, Mongoose models, and integration tests.
+- **Outcome:** Improved understanding of full-stack application architecture, component responsibilities, backend organisation, and potential areas for improvement.
+
 **Activity 2 – MongoDB Schema and Data Validation Review**
 
 - **Task:** Used Code0 to review the four Mongoose models: Service, CheckLog, Incident, and Settings.
