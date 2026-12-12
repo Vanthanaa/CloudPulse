@@ -1,3 +1,4 @@
+
 const { describe, it, before, after, beforeEach } = require('node:test')
 const assert = require('node:assert/strict')
 const http = require('node:http')
@@ -37,9 +38,11 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
         res.end(JSON.stringify({ ok: false }))
       }
     })
+
     await new Promise((resolve) => {
       mockTargetServer.listen(0, '127.0.0.1', resolve)
     })
+
     const { port: targetPort } = mockTargetServer.address()
     mockTargetUrl = `http://127.0.0.1:${targetPort}/health`
   })
@@ -55,6 +58,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
     const valid = getSafeMongoSummary(
       'mongodb+srv://secret_user:secret_pass@cluster0.example.mongodb.net/cloudpulse?retryWrites=true&w=majority'
     )
+
     assert.equal(valid.valid, true)
     assert.equal(valid.hostname, 'cluster0.example.mongodb.net')
     assert.equal(valid.dbName, 'cloudpulse')
@@ -73,6 +77,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
         ])
       }
     })
+
     assert.match(tlsMsg, /SSL alert 80/)
   })
 
@@ -81,6 +86,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
 
     const healthRes = await fetch(`${apiBaseUrl}/api/health`)
     assert.equal(healthRes.status, 200)
+
     const healthJson = await healthRes.json()
     assert.equal(healthJson.success, false)
     assert.equal(healthJson.status, 'Degraded')
@@ -89,6 +95,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
 
     const servicesRes = await fetch(`${apiBaseUrl}/api/services`)
     assert.equal(servicesRes.status, 503)
+
     const servicesJson = await servicesRes.json()
     assert.equal(servicesJson.success, false)
   })
@@ -108,6 +115,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
     it('reports healthy status on /api/health', async () => {
       const res = await fetch(`${apiBaseUrl}/api/health`)
       assert.equal(res.status, 200)
+
       const json = await res.json()
       assert.equal(json.success, true)
       assert.equal(json.status, 'Running')
@@ -123,6 +131,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: 'Missing URL' })
       })
+
       assert.equal(missingRes.status, 400)
 
       // Invalid URL scheme
@@ -135,6 +144,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
           environment: 'Production'
         })
       })
+
       assert.equal(badUrlRes.status, 400)
 
       // Valid creation ignores injected status
@@ -148,7 +158,9 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
           status: 'Operational'
         })
       })
+
       assert.equal(createRes.status, 201)
+
       const created = await createRes.json()
       assert.equal(created.success, true)
       assert.equal(created.data.name, 'Payments API')
@@ -165,6 +177,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
           environment: 'Staging'
         })
       })
+
       const { data: created } = await createRes.json()
 
       const invalidIdRes = await fetch(`${apiBaseUrl}/api/services/not-an-id`, {
@@ -172,6 +185,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: 'Nope' })
       })
+
       assert.equal(invalidIdRes.status, 400)
 
       const patchRes = await fetch(`${apiBaseUrl}/api/services/${created._id}`, {
@@ -179,7 +193,9 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: 'Users Gateway', environment: 'Production' })
       })
+
       assert.equal(patchRes.status, 200)
+
       const patched = await patchRes.json()
       assert.equal(patched.data.name, 'Users Gateway')
       assert.equal(patched.data.environment, 'Production')
@@ -195,13 +211,16 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
           environment: 'Production'
         })
       })
+
       const { data: service } = await createRes.json()
 
       // 1. Healthy manual check
       const checkOkRes = await fetch(`${apiBaseUrl}/api/services/${service._id}/check`, {
         method: 'POST'
       })
+
       assert.equal(checkOkRes.status, 200)
+
       const checkOkJson = await checkOkRes.json()
       assert.equal(checkOkJson.data.status, 'Operational')
       assert.equal(typeof checkOkJson.data.responseTime, 'number')
@@ -213,6 +232,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
 
       const listDownRes = await fetch(`${apiBaseUrl}/api/services`)
       const listDownJson = await listDownRes.json()
+
       assert.equal(listDownJson.data[0].status, 'Down')
       assert.equal(listDownJson.data[0].responseTime, null)
       assert.equal(listDownJson.data[0].lastStatusCode, 503)
@@ -222,8 +242,10 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
 
       const incidentsRes = await fetch(`${apiBaseUrl}/api/incidents?status=Open`)
       assert.equal(incidentsRes.status, 200)
+
       const incidentsJson = await incidentsRes.json()
       assert.equal(incidentsJson.count, 1)
+
       const incident = incidentsJson.data[0]
       assert.equal(incident.title, 'Core Auth API is Down')
       assert.equal(incident.severity, 'Critical')
@@ -233,6 +255,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
       // 4. Fetch single incident via GET /api/incidents/:id
       const singleRes = await fetch(`${apiBaseUrl}/api/incidents/${incident._id}`)
       assert.equal(singleRes.status, 200)
+
       const singleJson = await singleRes.json()
       assert.equal(singleJson.data._id, incident._id)
 
@@ -242,10 +265,12 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
 
       const recoveredServiceRes = await fetch(`${apiBaseUrl}/api/services`)
       const recoveredServiceJson = await recoveredServiceRes.json()
+
       assert.equal(recoveredServiceJson.data[0].status, 'Operational')
 
       const resolvedIncidentRes = await fetch(`${apiBaseUrl}/api/incidents/${incident._id}`)
       const resolvedIncidentJson = await resolvedIncidentRes.json()
+
       assert.equal(resolvedIncidentJson.data.status, 'Resolved')
       assert.ok(resolvedIncidentJson.data.resolvedAt)
     })
@@ -260,6 +285,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
           environment: 'Staging'
         })
       })
+
       const { data: service } = await createRes.json()
 
       mockTargetHealthy = false
@@ -267,6 +293,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
 
       const incidentsRes = await fetch(`${apiBaseUrl}/api/incidents`)
       const { data: incidents } = await incidentsRes.json()
+
       assert.equal(incidents.length, 1)
       assert.equal(incidents[0].severity, 'High')
 
@@ -274,7 +301,9 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
       const resolveRes = await fetch(`${apiBaseUrl}/api/incidents/${incidents[0]._id}/resolve`, {
         method: 'PATCH'
       })
+
       assert.equal(resolveRes.status, 200)
+
       const resolvedJson = await resolveRes.json()
       assert.equal(resolvedJson.data.status, 'Resolved')
       assert.ok(resolvedJson.data.timeline.some((t) => t.event === 'Resolved'))
@@ -285,14 +314,18 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: 'Investigating upstream TLS gateway' })
       })
+
       assert.equal(noteRes.status, 201)
+
       const noteJson = await noteRes.json()
       assert.ok(noteJson.data.timeline.some((t) => t.event === 'Note'))
 
       const reopenRes = await fetch(`${apiBaseUrl}/api/incidents/${incidents[0]._id}/reopen`, {
         method: 'PATCH'
       })
+
       assert.equal(reopenRes.status, 200)
+
       const reopenedJson = await reopenRes.json()
       assert.equal(reopenedJson.data.status, 'Open')
       assert.equal(reopenedJson.data.resolvedAt, null)
@@ -302,6 +335,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
       const delRes = await fetch(`${apiBaseUrl}/api/services/${service._id}`, {
         method: 'DELETE'
       })
+
       assert.equal(delRes.status, 200)
 
       const remainingServices = await (await fetch(`${apiBaseUrl}/api/services`)).json()
@@ -317,6 +351,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
       const delAgainRes = await fetch(`${apiBaseUrl}/api/services/${service._id}`, {
         method: 'DELETE'
       })
+
       assert.equal(delAgainRes.status, 404)
     })
 
@@ -327,6 +362,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
       // Empty analytics must report null metrics rather than fabricated numbers
       const emptyAnalyticsRes = await fetch(`${apiBaseUrl}/api/analytics?range=daily`)
       assert.equal(emptyAnalyticsRes.status, 200)
+
       const emptyAnalytics = await emptyAnalyticsRes.json()
       assert.equal(emptyAnalytics.data.summary.totalChecks, 0)
       assert.equal(emptyAnalytics.data.summary.overallUptimePercent, null)
@@ -342,17 +378,20 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
           environment: 'Production'
         })
       })
+
       const { data: service } = await createRes.json()
 
       mockTargetHealthy = true
       await checkAllServices()
       await checkAllServices()
+
       mockTargetHealthy = false
       await checkAllServices()
 
       // Service details + history endpoints
       const detailRes = await fetch(`${apiBaseUrl}/api/services/${service._id}?range=weekly`)
       assert.equal(detailRes.status, 200)
+
       const detailJson = await detailRes.json()
       assert.equal(detailJson.data.stats.totalChecks, 3)
       assert.equal(detailJson.data.stats.operationalChecks, 2)
@@ -362,6 +401,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
 
       const historyRes = await fetch(`${apiBaseUrl}/api/services/${service._id}/history?range=monthly`)
       assert.equal(historyRes.status, 200)
+
       const historyJson = await historyRes.json()
       assert.equal(historyJson.data.length, 3)
 
@@ -369,6 +409,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
       for (const range of ['daily', 'weekly', 'monthly']) {
         const res = await fetch(`${apiBaseUrl}/api/analytics?range=${range}`)
         assert.equal(res.status, 200)
+
         const json = await res.json()
         assert.equal(json.data.range, range)
         assert.equal(json.data.summary.totalChecks, 3)
@@ -384,6 +425,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
       // Settings GET + validation + PATCH
       const getSettingsRes = await fetch(`${apiBaseUrl}/api/settings`)
       assert.equal(getSettingsRes.status, 200)
+
       const getSettingsJson = await getSettingsRes.json()
       assert.equal(getSettingsJson.data.monitoringIntervalSeconds, 30)
 
@@ -392,6 +434,7 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ monitoringIntervalSeconds: 2 })
       })
+
       assert.equal(badSettingsRes.status, 400)
 
       const patchSettingsRes = await fetch(`${apiBaseUrl}/api/settings`, {
@@ -403,10 +446,59 @@ describe('CloudPulse API & Monitoring Integration Tests', () => {
           autoIncidentCreation: true
         })
       })
+
       assert.equal(patchSettingsRes.status, 200)
+
       const patchSettingsJson = await patchSettingsRes.json()
       assert.equal(patchSettingsJson.data.monitoringIntervalSeconds, 45)
       assert.equal(patchSettingsJson.data.dashboardRefreshSeconds, 10)
+
+      // Boolean validation: actual false must be accepted
+      const falseSettingsRes = await fetch(`${apiBaseUrl}/api/settings`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          autoIncidentCreation: false,
+          autoIncidentResolution: false
+        })
+      })
+
+      assert.equal(falseSettingsRes.status, 200)
+
+      const falseSettingsJson = await falseSettingsRes.json()
+      assert.equal(falseSettingsJson.data.autoIncidentCreation, false)
+      assert.equal(falseSettingsJson.data.autoIncidentResolution, false)
+
+      // Boolean validation: actual true must be accepted
+      const trueSettingsRes = await fetch(`${apiBaseUrl}/api/settings`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          autoIncidentCreation: true,
+          autoIncidentResolution: true
+        })
+      })
+
+      assert.equal(trueSettingsRes.status, 200)
+
+      const trueSettingsJson = await trueSettingsRes.json()
+      assert.equal(trueSettingsJson.data.autoIncidentCreation, true)
+      assert.equal(trueSettingsJson.data.autoIncidentResolution, true)
+
+      // String "false" must be rejected
+      const invalidBooleanRes = await fetch(`${apiBaseUrl}/api/settings`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          autoIncidentCreation: 'false'
+        })
+      })
+
+      assert.equal(invalidBooleanRes.status, 400)
+
+      const invalidBooleanJson = await invalidBooleanRes.json()
+      assert.equal(invalidBooleanJson.success, false)
+      assert.match(invalidBooleanJson.message, /must be a boolean/)
     })
   })
 })

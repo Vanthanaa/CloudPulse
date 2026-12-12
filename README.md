@@ -295,3 +295,31 @@ Add screenshots of the following application pages here:
 ---
 
 CloudPulse – Monitor APIs. Detect failures. Manage incidents.
+
+**Activity 2 – MongoDB Schema and Data Validation Review**
+
+- **Task:** Used Code0 to review the four Mongoose models: Service, CheckLog, Incident, and Settings.
+- **How Code0 helped:** Explained schema fields, validation rules, defaults, indexes, relationships, and data-retention policies. It also identified potential data-integrity and concurrency issues.
+- **Independent verification:** Compared the findings with the actual Mongoose model definitions and their usage in backend routes and monitoring logic.
+- **Outcome:** Improved understanding of MongoDB schema design and identified possible enhancements, including stronger field validation, incident uniqueness constraints, and improved database indexing.
+
+**Activity 3 – API Validation, Error Handling and Security Review**
+
+- **Task:** Used Code0 to inspect Express API routes, request validation, HTTP responses, database middleware, and security practices.
+- **How Code0 helped:** Identified potential weaknesses involving inconsistent error responses, raw database error exposure, missing authentication, permissive CORS configuration, and server-side request forgery risks.
+- **Independent verification:** Examined the corresponding Express route handlers, server middleware, and configuration to distinguish implemented protections from recommended improvements.
+- **Outcome:** Improved understanding of REST API validation, HTTP status codes, database failure handling, and backend security considerations.
+
+### Activity 4 – Monitoring and Incident Lifecycle Review
+
+- **Task:** Used Code0 to analyse scheduled and manual API health checks, service status updates, check logs, incident creation, and recovery handling.
+- **How Code0 helped:** Explained monitoring intervals, request timeouts, failure handling, concurrent checks, automatic incident management, and potential reliability weaknesses.
+- **Independent verification:** Inspected `server/utils/monitor.js`, including the monitoring-cycle guard, Axios request handling, MongoDB updates, CheckLog creation, and incident operations.
+- **Outcome:** Identified improvement areas involving overlapping manual checks, concurrent incident creation, database-write failures being treated as API failures, and missing reliability tests.
+
+**Activity 5 – Integration Test Coverage and Resource Cleanup Review**
+
+- **Task:** Used Code0 to review backend integration tests, package scripts, feature coverage, missing test cases, and test resource cleanup.
+- **How Code0 helped:** Mapped existing tests to service management, monitoring, incident workflows, analytics, settings, and database health. Identified missing edge cases and potential test-isolation issues.
+- **Independent verification:** Examined `server/tests/integration.test.js`, checked the test setup and cleanup hooks, and verified the existing test results.
+- **Outcome:** Improved understanding of integration testing, test isolation, MongoDB Memory Server, error-case coverage, and the importance of reliable automated testing.
