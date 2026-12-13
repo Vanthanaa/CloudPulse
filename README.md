@@ -125,8 +125,6 @@ git clone https://github.com/Vanthanaa/CloudPulse
 cd CloudPulse
 ```
 
-Replace the repository URL with your actual GitHub repository URL.
-
 ### 2. Install Backend Dependencies
 
 ```bash
@@ -140,11 +138,9 @@ Create a `.env` file inside the `server` folder.
 
 ```env
 PORT=5000
-MONGO_URI=your_mongodb_connection_string
+MONGO_URI=mongodb+srv://24cs082_db_user:<db_password>@cluster0.jan6bqu.mongodb.net/
 CORS_ORIGIN=http://localhost:5173
 ```
-
-Replace the MongoDB connection string with your own MongoDB URI.
 
 ### 4. Start the Backend
 
